@@ -26,7 +26,7 @@ export async function getEntries(options, files) {
     ].map((entry) => ({ provider: 'file', ...entry }));
   }
   return entries.map((entry, index) => {
-    const { label, provider, file, model, baseUrl, reasoningEffort, apiKeyEnv, html } = entry;
+    const { label, provider, file, model, baseUrl, reasoningEffort, quantization, apiKeyEnv, html } = entry;
     if (typeof label !== 'string' || !label.trim()) throw new Error(`Model ${index + 1} needs a label.`);
     if (provider === 'file' && typeof file !== 'string' && typeof html !== 'string') throw new Error(`${label} needs a file.`);
     if (provider === 'openai-compatible' && (typeof model !== 'string' || typeof baseUrl !== 'string')) {
@@ -37,6 +37,12 @@ export async function getEntries(options, files) {
     if ([model, reasoningEffort, apiKeyEnv].some((value) => value != null && typeof value !== 'string')) {
       throw new Error(`${label} has a model, reasoningEffort or apiKeyEnv that is not a string.`);
     }
-    return { id: `run-${index + 1}`, label, provider, file, model, baseUrl, reasoningEffort, apiKeyEnv, html, mode: entry.mode ?? mode };
+    if (quantization !== undefined && (typeof quantization !== 'string' || !quantization.trim())) {
+      throw new Error(`${label} needs a nonempty quantization string or no quantization field.`);
+    }
+    return {
+      id: `run-${index + 1}`, label, provider, file, model, baseUrl, reasoningEffort,
+      quantization: quantization?.trim(), apiKeyEnv, html, mode: entry.mode ?? mode,
+    };
   });
 }

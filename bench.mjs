@@ -54,10 +54,10 @@ Options:
 
   try {
     for (const [index, entry] of entries.entries()) {
-      const { id, label, provider, model, reasoningEffort, mode } = entry;
+      const { id, label, provider, model, reasoningEffort, quantization, mode } = entry;
       const { html, error } = await inputs[index];
       const folder = join(directory, id);
-      const run = { id, label, provider, model, reasoningEffort, mode, hasOriginal: false };
+      const run = { id, label, provider, model, reasoningEffort, quantization, mode, hasOriginal: false };
       try {
         if (error) throw new Error(error);
         await mkdir(folder, { recursive: true });

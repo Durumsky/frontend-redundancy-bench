@@ -14,13 +14,14 @@ const checkName = {
 };
 
 function row(run, rank) {
-  const { label, model, reasoningEffort, status, mode, removed, total, percent, removedBytes, bytePercent, seconds } = run;
+  const { label, model, reasoningEffort, quantization, status, mode, removed, total, percent, removedBytes, bytePercent, seconds } = run;
   return `<tr>
     <td>${rank ?? '—'}</td>
     <th scope="row"><a href="#${run.id}">${escape(label)}</a><small>${escape([model, reasoningEffort].filter(Boolean).join(' · '))}</small></th>
     <td><strong>${rate(percent)}</strong></td>
     <td>${total == null ? '—' : `${removed} / ${total}`}</td>
     <td>${removedBytes == null ? '—' : `${removedBytes} B · ${rate(bytePercent)}`}</td>
+    <td>${escape(quantization ?? '—')}</td>
     <td>${escape(modeName[mode])}</td><td>${escape(status)}</td>
     <td>${seconds == null ? '—' : `${seconds.toFixed(1)} s`}</td>
   </tr>`;
@@ -85,7 +86,7 @@ function markup(report) {
   <p>${escape(task.id)} · ${escape(environment.browser || 'Browser unavailable')} · ${escape(environment.platform)} · <a href="report.json">JSON</a></p>
   <p>The lowest percentage of removable units ranks first within each mode. Every retained deletion preserves all tested screenshots pixel for pixel.</p>
   <div class="scroll" tabindex="0" role="region" aria-label="Benchmark results">
-    <table><thead><tr><th>Rank</th><th>Run</th><th>Units removed</th><th>Removed / total</th><th>Bytes removed</th><th>Mode</th><th>Status</th><th>Analysis</th></tr></thead>
+    <table><thead><tr><th>Rank</th><th>Run</th><th>Units removed</th><th>Removed / total</th><th>Bytes removed</th><th>Quantization</th><th>Mode</th><th>Status</th><th>Analysis</th></tr></thead>
     <tbody>${rows}</tbody></table>
   </div>
   ${ordered.map((run) => runDetails(run, states)).join('')}

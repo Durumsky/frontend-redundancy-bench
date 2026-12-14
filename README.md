@@ -25,6 +25,8 @@ Set `CHROME_PATH` to the browser executable if Chrome is installed in a custom l
 
 The example requests `high` for both runs. Remove or change `reasoningEffort` if a model or server needs a different value. Providers can interpret effort levels differently. For an authenticated compatible server, set `apiKeyEnv` to the **name** of the environment variable holding the key.
 
+For local runs, set the optional `quantization` field to the label of the weights you loaded, such as `Q4_K_M` or `UD-Q4_K_XL`. The HTML report and `report.json` record this label alongside the model and reasoning effort. Leave it out when the provider does not disclose its weight format.
+
 You can also compare answers from any chat UI. Print the [shared prompt](tasks/event-card.txt), send it to each model, and save each answer as a standalone HTML file.
 
 ```sh
