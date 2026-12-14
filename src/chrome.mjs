@@ -2,7 +2,6 @@ import { spawn } from 'node:child_process';
 import { access, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { once } from 'node:events';
 import { setTimeout as delay } from 'node:timers/promises';
 
 async function chromePath() {
@@ -80,8 +79,8 @@ class DevTools {
 }
 
 async function connect(profile, child) {
-  for (let count = 0; count < 100; count++) {
-    if (child.exitCode !== null) break;
+  for (let count = 0; count < 200; count++) {
+    if (child.exitCode !== null || child.signalCode !== null) break;
     const active = await readFile(join(profile, 'DevToolsActivePort'), 'utf8').catch(() => '');
     const [port, path] = active.trim().split('\n');
     if (port && path) {
@@ -92,26 +91,30 @@ async function connect(profile, child) {
       });
       return new DevTools(socket);
     }
-    await delay(50);
+    await delay(100);
   }
   throw new Error('Chrome did not start. Check CHROME_PATH and that Chrome can run as your user.');
 }
 
-export async function launchChrome() {
-  const executable = await chromePath();
+async function startChrome(executable) {
   const profile = await mkdtemp(join(tmpdir(), 'frontend-bench-chrome-'));
   const child = spawn(executable, [
     '--headless', '--remote-debugging-port=0', `--user-data-dir=${profile}`,
     '--no-first-run', '--no-default-browser-check', '--disable-background-networking',
     '--disable-background-timer-throttling', '--disable-renderer-backgrounding',
     '--force-color-profile=srgb', 'about:blank',
-  ], { stdio: 'ignore' });
+  ], { stdio: ['ignore', 'ignore', 'pipe'] });
+  let diagnostics = '';
+  child.stderr.setEncoding('utf8');
+  child.stderr.on('data', (chunk) => { diagnostics = (diagnostics + chunk).slice(-4096); });
   let spawnError;
   child.on('error', (error) => { spawnError = error; });
+  const exited = new Promise((resolve) => child.once('close', resolve));
   const close = async () => {
     if (child.pid && child.exitCode === null && child.signalCode === null) {
-      const exited = once(child, 'exit');
       child.kill();
+      await Promise.race([exited, delay(3000, undefined, { ref: false })]);
+      if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
       await exited;
     }
     await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
@@ -122,6 +125,18 @@ export async function launchChrome() {
     return { product, tab: () => cdp.tab(), close: async () => { cdp.socket.close(); await close(); } };
   } catch (error) {
     await close();
-    throw spawnError || error;
+    if (spawnError) throw spawnError;
+    const lastLine = diagnostics.trim().split('\n').at(-1);
+    throw new Error([error.message, lastLine].filter(Boolean).join(' '));
+  }
+}
+
+export async function launchChrome() {
+  const executable = await chromePath();
+  try {
+    return await startChrome(executable);
+  } catch {
+    // A cold CI runner can time out on its first browser process.
+    return await startChrome(executable);
   }
 }
