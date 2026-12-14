@@ -1,0 +1,13 @@
+Build a polished, responsive event card for a fictional venue. On a light background, use a dark blue accent, readable typography, and deliberate spacing. On desktop arrange the event information and its date badge side by side. On small screens stack them without horizontal overflow.
+
+Use the following exact visible text:
+- Heading: Night at the Observatory
+- Date badge: 18 OCT
+- Location: North Ridge Observatory
+- Primary action: Reserve a seat
+- Expandable section: What to bring
+- Expanded content: Bring a warm layer and a red torch.
+
+Use a native link or button for the primary action, with id="reserve", and give it a visible hover and keyboard-focus treatment. Use a native <details id="packing"> with a <summary> for the expandable section, closed initially. The page must include a mobile viewport meta tag.
+
+Return one complete HTML document, starting with <!doctype html>, as your entire final response. Embed all styling in <style> or style attributes. Use plain CSS or embedded, precompiled utility CSS. Use system fonts, no JavaScript, no animations, no external assets, no network requests, and no build step.

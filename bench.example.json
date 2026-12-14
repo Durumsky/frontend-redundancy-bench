@@ -1,0 +1,17 @@
+{
+  "models": [
+    {
+      "label": "Qwen",
+      "provider": "openai-compatible",
+      "model": "your-local-model-id",
+      "baseUrl": "http://127.0.0.1:1234/v1",
+      "reasoningEffort": "high"
+    },
+    {
+      "label": "Codex Luna",
+      "provider": "codex",
+      "model": "gpt-6-luna",
+      "reasoningEffort": "high"
+    }
+  ]
+}

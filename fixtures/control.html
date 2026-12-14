@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Night at the Observatory</title>
+  <style>
+    body { font-family: system-ui; background: #edf2fb; color: #172945; }
+    .panel { max-width: 640px; margin: 48px auto; padding: 24px; }
+    .layout { display: grid; grid-template-columns: 1fr auto; gap: 14px; }
+    .date { align-self: start; padding: 10px 14px; background: #d3e2f8; }
+    .action { background: #193969; color: white; padding: 8px 12px; }
+    .action:hover { background: #24599e; }
+    .action:focus-visible { outline: 3px solid #e76d17; }
+    summary:hover { text-decoration: underline; }
+    summary:focus-visible { outline: 2px solid #24599e; }
+    details[open] { color: #163f81; }
+    @media (max-width: 600px) {
+      .layout { grid-template-columns: 1fr; }
+      .panel { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="panel">
+    <div class="layout">
+      <div>
+        <h1>Night at the Observatory</h1>
+        <p>North Ridge Observatory</p>
+        <button id="reserve" class="action">Reserve a seat</button>
+      </div>
+      <div class="date">18 OCT</div>
+    </div>
+    <details id="packing">
+      <summary>What to bring</summary>
+      <p>Bring a warm layer and a red torch.</p>
+    </details>
+  </main>
+</body>
+</html>
