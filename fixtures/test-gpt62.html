@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Night at the Observatory</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --background: #f0f3f7;
+      --surface: #ffffff;
+      --accent: #17365d;
+      --accent-hover: #102744;
+      --text: #15263a;
+      --muted: #526175;
+      --border: #dce3eb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: var(--background);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.6;
+    }
+
+    .event-card {
+      width: 100%;
+      max-width: 640px;
+      padding: clamp(24px, 5vw, 40px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: 0 16px 48px rgba(23, 54, 93, 0.08);
+    }
+
+    .event-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: start;
+      gap: 28px;
+      margin-bottom: 32px;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      color: var(--accent);
+      font-size: clamp(28px, 5vw, 38px);
+      font-weight: 750;
+      line-height: 1.15;
+      letter-spacing: -0.035em;
+      overflow-wrap: break-word;
+      text-wrap: balance;
+    }
+
+    .location {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .date-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-width: 92px;
+      padding: 18px 20px;
+      border-radius: 16px;
+      background: var(--accent);
+      color: #ffffff;
+      line-height: 1;
+    }
+
+    .date-day {
+      font-size: 36px;
+      font-weight: 750;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .date-month {
+      font-size: 13px;
+      font-weight: 650;
+      letter-spacing: 0.12em;
+    }
+
+    #reserve {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 100%;
+      min-height: 48px;
+      padding: 12px 24px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #ffffff;
+      font: inherit;
+      font-weight: 650;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    #reserve:hover {
+      background: var(--accent-hover);
+      box-shadow: 0 4px 12px rgba(23, 54, 93, 0.18);
+    }
+
+    #reserve:focus-visible,
+    summary:focus-visible {
+      outline: 3px solid #326bb3;
+      outline-offset: 4px;
+    }
+
+    #packing {
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    summary {
+      padding: 8px 0;
+      border-radius: 4px;
+      color: var(--accent);
+      font-size: 15px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    summary:hover {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    summary::marker {
+      color: var(--accent);
+    }
+
+    #packing p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 16px;
+      }
+
+      .event-card {
+        padding: 24px;
+        border-radius: 20px;
+      }
+
+      .event-header {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
+        margin-bottom: 24px;
+      }
+
+      .date-badge {
+        justify-self: start;
+        flex-direction: row;
+        gap: 8px;
+        min-width: 0;
+        padding: 12px 16px;
+        border-radius: 10px;
+      }
+
+      .date-day {
+        font-size: 24px;
+      }
+
+      #reserve {
+        width: 100%;
+      }
+
+      #packing {
+        margin-top: 24px;
+        padding-top: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="event-card" aria-labelledby="event-title">
+    <header class="event-header">
+      <div>
+        <h1 id="event-title">Night at the Observatory</h1>
+        <p class="location">North Ridge Observatory</p>
+      </div>
+
+      <div class="date-badge">
+        <span class="date-day">18</span>
+        <span class="date-month">OCT</span>
+      </div>
+    </header>
+
+    <button id="reserve" type="button">Reserve a seat</button>
+
+    <details id="packing">
+      <summary>What to bring</summary>
+      <p>Bring a warm layer and a red torch.</p>
+    </details>
+  </main>
+</body>
+</html>

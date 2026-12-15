@@ -279,6 +279,44 @@ function analyze(htmlText) {
 }
 
 // ---------------------------------------------------------------------------
+// Paste sanitizing: chat exports sometimes arrive escaped (&#x20; entities,
+// backslashes around tags). Clean those so selectors stay valid.
+// ---------------------------------------------------------------------------
+
+function safeFromCodePoint(cp) {
+  try {
+    const s = String.fromCodePoint(cp);
+    return s || null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function sanitizePaste(text) {
+  let s = text;
+  const notes = [];
+  if (/&#x[0-9a-fA-F]+;|&#\d+;/.test(s)) {
+    s = s
+      .replace(/&#x([0-9a-fA-F]+);/g, (m, h) => {
+        const c = safeFromCodePoint(parseInt(h, 16));
+        return c === null ? m : c;
+      })
+      .replace(/&#(\d+);/g, (m, d) => {
+        const c = safeFromCodePoint(Number(d));
+        return c === null ? m : c;
+      });
+    notes.push("decoded character references like &#x20;");
+  }
+  const before = s;
+  s = s
+    .replace(/\\([<>])/g, "$1")
+    .replace(/([<>])\\/g, "$1")
+    .replace(/\\(\r?\n)/g, "$1");
+  if (s !== before) notes.push("removed escape backslashes around tags and at line ends");
+  return { text: s, notes };
+}
+
+// ---------------------------------------------------------------------------
 // UI wiring
 // ---------------------------------------------------------------------------
 
@@ -328,8 +366,17 @@ $("run-form").addEventListener("submit", (ev) => {
   }
 
   let result;
+  const sanitized = sanitizePaste(output);
+  const notice = $("paste-notice");
+  if (sanitized.notes.length) {
+    notice.textContent =
+      "Note: the pasted text looked escaped (" + sanitized.notes.join(" and ") + "). It was cleaned automatically before analysis.";
+    notice.hidden = false;
+  } else {
+    notice.hidden = true;
+  }
   try {
-    result = analyze(output);
+    result = analyze(sanitized.text);
   } catch (e) {
     errEl.textContent = "Could not analyze the pasted HTML: " + e.message;
     errEl.hidden = false;
