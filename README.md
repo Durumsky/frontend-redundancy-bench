@@ -2,6 +2,10 @@
 
 Give two models the same frontend task. For each answer, remove one CSS declaration at a time and keep the deletion only when every tested screenshot is pixel-identical to that answer's original. The report shows the percentage of declarations and bytes you could remove. It also works on individual class tokens for utility CSS.
 
+## Quick check in the browser
+
+No install needed: open the [Frontend Redundancy Checker](https://durumsky.github.io/frontend-redundancy-bench/), copy the shared prompt, paste a model's HTML answer, and get a fast static estimate of how many of its declarations and CSS bytes are unnecessary (unused selectors, overridden declarations, duplicate inline styles). It is a heuristic estimate; the benchmark below gives the pixel-verified number.
+
 ## Try it
 
 Use **Node.js 22+** and **Chrome or Chromium**. There is no package installation.

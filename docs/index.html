@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frontend Redundancy Checker</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <h1>Frontend Redundancy Checker</h1>
+    <p class="tagline">Paste a model's frontend answer and get an estimate of how much of its code was unnecessary. Part of the <a href="https://github.com/Durumsky/frontend-redundancy-bench">Frontend Redundancy Bench</a>.</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="card" id="prompt-card">
+    <div class="card-head">
+      <h2>1. The task prompt</h2>
+      <button type="button" id="copy-prompt" class="btn">Copy prompt</button>
+    </div>
+    <p class="hint">Send this exact prompt to the model under test, then paste its full HTML answer below.</p>
+    <pre id="prompt-text"></pre>
+  </section>
+
+  <section class="card">
+    <h2>2. Run details</h2>
+    <p class="hint">Only the model name is required. The rest help you keep runs apart in the results table.</p>
+    <form id="run-form" novalidate>
+      <div class="fields">
+        <label>Model name <span class="req">*</span>
+          <input type="text" id="f-model" required placeholder="e.g. qwen3-coder-30b" autocomplete="off">
+        </label>
+        <label>Quantization
+          <input type="text" id="f-quant" placeholder="e.g. Q4_K_M" autocomplete="off">
+        </label>
+        <label>Context
+          <input type="text" id="f-context" placeholder="e.g. 16384" autocomplete="off">
+        </label>
+        <label>Harness
+          <input type="text" id="f-harness" placeholder="e.g. LM Studio, Codex CLI" autocomplete="off">
+        </label>
+      </div>
+      <label class="output-label" for="f-output">Model output (the full HTML document)
+        <textarea id="f-output" rows="12" spellcheck="false" placeholder="Paste the model's complete HTML answer here, starting with <!doctype html> …"></textarea>
+      </label>
+      <p class="error" id="form-error" hidden></p>
+      <button type="submit" class="btn primary" id="analyze-btn">Analyze output</button>
+    </form>
+  </section>
+
+  <section class="card" id="results-card" hidden>
+    <h2>3. Results</h2>
+    <div class="score-row">
+      <div class="score">
+        <span class="score-num" id="pct-decls">–</span>
+        <span class="score-label">of declarations were unnecessary</span>
+      </div>
+      <div class="score">
+        <span class="score-num" id="pct-bytes">–</span>
+        <span class="score-label">of CSS bytes were unnecessary</span>
+      </div>
+    </div>
+    <p class="hint" id="result-summary"></p>
+    <div id="breakdown"></div>
+    <details id="samples-wrap" hidden>
+      <summary>Show flagged declarations (<span id="sample-count">0</span>)</summary>
+      <div class="table-scroll">
+        <table class="results" id="samples-table">
+          <thead><tr><th>Where</th><th>Declaration</th><th>Why it is unnecessary</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </details>
+    <div class="actions">
+      <button type="button" class="btn primary" id="save-run">Save run to results table</button>
+    </div>
+  </section>
+
+  <section class="card" id="runs-card" hidden>
+    <div class="card-head">
+      <h2>Saved runs</h2>
+      <div>
+        <button type="button" class="btn" id="export-runs">Export JSON</button>
+        <button type="button" class="btn danger" id="clear-runs">Clear all</button>
+      </div>
+    </div>
+    <p class="hint">Runs are stored only in this browser (localStorage).</p>
+    <div class="table-scroll">
+      <table class="results" id="runs-table">
+        <thead><tr><th>Date</th><th>Model</th><th>Quant</th><th>Context</th><th>Harness</th><th>% decls</th><th>% bytes</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card note">
+    <h2>How this estimate works</h2>
+    <p>This page runs a <strong>static, in-browser heuristic</strong> on the pasted HTML: it flags style rules whose selectors match no element, declarations that lose the CSS cascade on every element they apply to, and inline styles that duplicate what the stylesheet already applies. It counts those declarations and their bytes against the total.</p>
+    <p>It is an estimate, not the benchmark's verdict. The <a href="https://github.com/Durumsky/frontend-redundancy-bench">Frontend Redundancy Bench</a> measures the real number by deleting declarations one at a time and keeping only pixel-identical results, which also catches things static analysis cannot see (over-styled layouts, redundant markup patterns, visual noise). Keyframe rules and JavaScript-driven styling are outside this checker's scope.</p>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap"><p>Frontend Redundancy Bench · <a href="https://github.com/Durumsky/frontend-redundancy-bench">github.com/Durumsky/frontend-redundancy-bench</a></p></div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
